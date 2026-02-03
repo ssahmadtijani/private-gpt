@@ -1,13 +1,12 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from fastapi import APIRouter, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from private_gpt.server.ingest.ingest_service import IngestService
 from private_gpt.server.ingest.model import IngestedDoc
-from private_gpt.server.utils.auth import authenticated
 
-ingest_router = APIRouter(prefix="/v1", dependencies=[Depends(authenticated)])
+ingest_router = APIRouter(prefix="/v1")
 
 
 class IngestTextBody(BaseModel):
@@ -24,7 +23,7 @@ class IngestTextBody(BaseModel):
 
 class IngestResponse(BaseModel):
     object: Literal["list"]
-    model: Literal["private-gpt"]
+    model: Literal["doc-qa-api"]
     data: list[IngestedDoc]
 
 
@@ -58,7 +57,7 @@ def ingest_file(request: Request, file: UploadFile) -> IngestResponse:
     if file.filename is None:
         raise HTTPException(400, "No file name provided")
     ingested_documents = service.ingest_bin_data(file.filename, file.file)
-    return IngestResponse(object="list", model="private-gpt", data=ingested_documents)
+    return IngestResponse(object="list", model="doc-qa-api", data=ingested_documents)
 
 
 @ingest_router.post("/ingest/text", tags=["Ingestion"])
@@ -78,7 +77,7 @@ def ingest_text(request: Request, body: IngestTextBody) -> IngestResponse:
     if len(body.file_name) == 0:
         raise HTTPException(400, "No file name provided")
     ingested_documents = service.ingest_text(body.file_name, body.text)
-    return IngestResponse(object="list", model="private-gpt", data=ingested_documents)
+    return IngestResponse(object="list", model="doc-qa-api", data=ingested_documents)
 
 
 @ingest_router.get("/ingest/list", tags=["Ingestion"])
@@ -90,7 +89,7 @@ def list_ingested(request: Request) -> IngestResponse:
     """
     service = request.state.injector.get(IngestService)
     ingested_documents = service.list_ingested()
-    return IngestResponse(object="list", model="private-gpt", data=ingested_documents)
+    return IngestResponse(object="list", model="doc-qa-api", data=ingested_documents)
 
 
 @ingest_router.delete("/ingest/{doc_id}", tags=["Ingestion"])

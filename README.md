@@ -1,103 +1,224 @@
-# PrivateGPT 
+# Document Q&A API
 
-<a href="https://trendshift.io/repositories/2601" target="_blank"><img src="https://trendshift.io/api/badge/repositories/2601" alt="imartinez%2FprivateGPT | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+A streamlined REST API for document ingestion and intelligent question answering using Ollama and PostgreSQL.
 
-[![Tests](https://github.com/zylon-ai/private-gpt/actions/workflows/tests.yml/badge.svg)](https://github.com/zylon-ai/private-gpt/actions/workflows/tests.yml?query=branch%3Amain)
-[![Website](https://img.shields.io/website?up_message=check%20it&down_message=down&url=https%3A%2F%2Fdocs.privategpt.dev%2F&label=Documentation)](https://docs.privategpt.dev/)
-[![Discord](https://img.shields.io/discord/1164200432894234644?logo=discord&label=PrivateGPT)](https://discord.gg/bK6mRVpErU)
-[![X (formerly Twitter) Follow](https://img.shields.io/twitter/follow/ZylonPrivateGPT)](https://twitter.com/ZylonPrivateGPT)
+## Overview
 
-![Gradio UI](/fern/docs/assets/ui.png?raw=true)
+This API provides a production-ready solution for building context-aware AI applications. It handles document ingestion, vectorization, and retrieval-augmented generation (RAG) to answer questions based on your uploaded documents.
 
-PrivateGPT is a production-ready AI project that allows you to ask questions about your documents using the power
-of Large Language Models (LLMs), even in scenarios without an Internet connection. 100% private, no data leaves your
-execution environment at any point.
+## Features
 
->[!TIP]
-> If you are looking for an **enterprise-ready, fully private AI workspace**
-> check out [Zylon's website](https://zylon.ai)  or [request a demo](https://cal.com/zylon/demo?source=pgpt-readme).
-> Crafted by the team behind PrivateGPT, Zylon is a best-in-class AI collaborative
-> workspace that can be easily deployed on-premise (data center, bare metal...) or in your private cloud (AWS, GCP, Azure...).
+- **Document Ingestion**: Upload and process documents in various formats
+- **Context-Aware Q&A**: Ask questions and get answers based on your documents
+- **Vector Search**: Efficient semantic search using PostgreSQL with pgvector
+- **Ollama Integration**: Local LLM inference using Ollama
+- **Streaming Support**: Real-time streaming responses
+- **OpenAPI Compatible**: REST API following OpenAI's API standards
 
-The project provides an API offering all the primitives required to build private, context-aware AI applications.
-It follows and extends the [OpenAI API standard](https://openai.com/blog/openai-api),
-and supports both normal and streaming responses.
+## Prerequisites
 
-The API is divided into two logical blocks:
+- Python 3.11+
+- PostgreSQL with pgvector extension
+- Ollama running locally
 
-**High-level API**, which abstracts all the complexity of a RAG (Retrieval Augmented Generation)
-pipeline implementation:
-- Ingestion of documents: internally managing document parsing,
-splitting, metadata extraction, embedding generation and storage.
-- Chat & Completions using context from ingested documents:
-abstracting the retrieval of context, the prompt engineering and the response generation.
+## Quick Start
 
-**Low-level API**, which allows advanced users to implement their own complex pipelines:
-- Embeddings generation: based on a piece of text.
-- Contextual chunks retrieval: given a query, returns the most relevant chunks of text from the ingested documents.
+### 1. Install PostgreSQL with pgvector
 
-In addition to this, a working [Gradio UI](https://www.gradio.app/)
-client is provided to test the API, together with a set of useful tools such as bulk model
-download script, ingestion script, documents folder watch, etc.
+Ensure PostgreSQL is installed and the pgvector extension is enabled:
 
-## 🎞️ Overview
->[!WARNING]
->  This README is not updated as frequently as the [documentation](https://docs.privategpt.dev/).
->  Please check it out for the latest updates!
+```sql
+CREATE EXTENSION vector;
+```
 
-### Motivation behind PrivateGPT
-Generative AI is a game changer for our society, but adoption in companies of all sizes and data-sensitive
-domains like healthcare or legal is limited by a clear concern: **privacy**.
-Not being able to ensure that your data is fully under your control when using third-party AI tools
-is a risk those industries cannot take.
+### 2. Install Ollama
 
-### Primordial version
-The first version of PrivateGPT was launched in May 2023 as a novel approach to address the privacy
-concerns by using LLMs in a complete offline way.
+Download and install Ollama from [ollama.ai](https://ollama.ai), then pull the required models:
 
-That version, which rapidly became a go-to project for privacy-sensitive setups and served as the seed
-for thousands of local-focused generative AI projects, was the foundation of what PrivateGPT is becoming nowadays;
-thus a simpler and more educational implementation to understand the basic concepts required
-to build a fully local -and therefore, private- chatGPT-like tool.
+```bash
+ollama pull llama3.1
+ollama pull nomic-embed-text
+```
 
-If you want to keep experimenting with it, we have saved it in the
-[primordial branch](https://github.com/zylon-ai/private-gpt/tree/primordial) of the project.
+### 3. Install Dependencies
 
-> It is strongly recommended to do a clean clone and install of this new version of
-PrivateGPT if you come from the previous, primordial version.
+```bash
+poetry install
+```
 
-### Present and Future of PrivateGPT
-PrivateGPT is now evolving towards becoming a gateway to generative AI models and primitives, including
-completions, document ingestion, RAG pipelines and other low-level building blocks.
-We want to make it easier for any developer to build AI applications and experiences, as well as provide
-a suitable extensive architecture for the community to keep contributing.
+Or using pip:
 
-Stay tuned to our [releases](https://github.com/zylon-ai/private-gpt/releases) to check out all the new features and changes included.
+```bash
+pip install -r requirements.txt
+```
 
-## 📄 Documentation
-Full documentation on installation, dependencies, configuration, running the server, deployment options,
-ingesting local documents, API details and UI features can be found here: https://docs.privategpt.dev/
+### 4. Configure Settings
 
-## 🧩 Architecture
-Conceptually, PrivateGPT is an API that wraps a RAG pipeline and exposes its
-primitives.
-* The API is built using [FastAPI](https://fastapi.tiangolo.com/) and follows
-  [OpenAI's API scheme](https://platform.openai.com/docs/api-reference).
-* The RAG pipeline is based on [LlamaIndex](https://www.llamaindex.ai/).
+Edit `settings.yaml` with your database credentials and preferences:
 
-The design of PrivateGPT allows to easily extend and adapt both the API and the
-RAG implementation. Some key architectural decisions are:
-* Dependency Injection, decoupling the different components and layers.
-* Usage of LlamaIndex abstractions such as `LLM`, `BaseEmbedding` or `VectorStore`,
-  making it immediate to change the actual implementations of those abstractions.
-* Simplicity, adding as few layers and new abstractions as possible.
-* Ready to use, providing a full implementation of the API and RAG
-  pipeline.
+```yaml
+postgres:
+  host: localhost
+  port: 5432
+  database: postgres
+  user: your_user
+  password: your_password
+  schema_name: private_gpt
 
-Main building blocks:
-* APIs are defined in `private_gpt:server:<api>`. Each package contains an
-  `<api>_router.py` (FastAPI layer) and an `<api>_service.py` (the
-  service implementation). Each *Service* uses LlamaIndex base abstractions instead
+ollama:
+  llm_model: llama3.1
+  embedding_model: nomic-embed-text
+  api_base: http://localhost:11434
+```
+
+### 5. Start the API
+
+```bash
+poetry run python -m private_gpt
+```
+
+The API will be available at `http://localhost:8001`
+
+## API Endpoints
+
+### Document Ingestion
+
+**Upload a file:**
+```bash
+POST /v1/ingest/file
+Content-Type: multipart/form-data
+
+file: <your-document>
+```
+
+**Ingest text:**
+```bash
+POST /v1/ingest/text
+{
+  "file_name": "document.txt",
+  "text": "Your text content here"
+}
+```
+
+**List ingested documents:**
+```bash
+GET /v1/ingest/list
+```
+
+**Delete a document:**
+```bash
+DELETE /v1/ingest/{doc_id}
+```
+
+### Chat Completions
+
+**Ask questions about your documents:**
+```bash
+POST /v1/chat/completions
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "What is the main topic of the documents?"
+    }
+  ],
+  "use_context": true,
+  "include_sources": true,
+  "stream": false
+}
+```
+
+### Retrieve Relevant Chunks
+
+**Search for relevant document chunks:**
+```bash
+POST /v1/chunks
+{
+  "text": "search query",
+  "limit": 10
+}
+```
+
+### Health Check
+
+```bash
+GET /v1/health
+```
+
+## Configuration
+
+The application uses `settings.yaml` for configuration. Key settings include:
+
+- **server**: Port, CORS settings
+- **llm**: LLM mode and parameters
+- **embedding**: Embedding model configuration
+- **ollama**: Ollama-specific settings
+- **postgres**: Database connection details
+- **vectorstore**: Vector storage configuration
+
+## Integration with Blazor Frontend
+
+This API is designed to integrate seamlessly with Blazor frontends. Example C# code:
+
+```csharp
+var client = new HttpClient { BaseAddress = new Uri("http://localhost:8001") };
+
+// Upload a document
+var content = new MultipartFormDataContent();
+content.Add(new StreamContent(fileStream), "file", fileName);
+var response = await client.PostAsync("/v1/ingest/file", content);
+
+// Ask a question
+var chatRequest = new
+{
+    messages = new[] { new { role = "user", content = "Your question?" } },
+    use_context = true,
+    include_sources = true
+};
+var json = JsonSerializer.Serialize(chatRequest);
+var chatResponse = await client.PostAsync("/v1/chat/completions", 
+    new StringContent(json, Encoding.UTF8, "application/json"));
+```
+
+## Architecture
+
+- **FastAPI**: High-performance web framework
+- **LlamaIndex**: RAG pipeline implementation
+- **PostgreSQL + pgvector**: Vector storage and retrieval
+- **Ollama**: Local LLM inference
+- **Dependency Injection**: Clean, modular architecture
+
+## Development
+
+### Project Structure
+
+```
+private_gpt/
+├── components/       # Core components (LLM, embeddings, vector store)
+├── server/          # API routers and services
+│   ├── chat/        # Chat completions endpoint
+│   ├── chunks/      # Chunk retrieval endpoint
+│   ├── completions/ # Text completions endpoint
+│   ├── embeddings/  # Embeddings generation endpoint
+│   └── ingest/      # Document ingestion endpoint
+├── open_ai/         # OpenAI-compatible models
+└── settings/        # Configuration management
+```
+
+### Running Tests
+
+```bash
+poetry run pytest
+```
+
+## License
+
+Proprietary - All rights reserved
+
+## Support
+
+For issues or questions, please contact your development team.
+
   of specific implementations,
   decoupling the actual implementation from its usage.
 * Components are placed in

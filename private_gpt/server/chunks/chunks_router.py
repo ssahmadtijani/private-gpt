@@ -1,13 +1,12 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from private_gpt.open_ai.extensions.context_filter import ContextFilter
 from private_gpt.server.chunks.chunks_service import Chunk, ChunksService
-from private_gpt.server.utils.auth import authenticated
 
-chunks_router = APIRouter(prefix="/v1", dependencies=[Depends(authenticated)])
+chunks_router = APIRouter(prefix="/v1")
 
 
 class ChunksBody(BaseModel):
@@ -19,7 +18,7 @@ class ChunksBody(BaseModel):
 
 class ChunksResponse(BaseModel):
     object: Literal["list"]
-    model: Literal["private-gpt"]
+    model: Literal["doc-qa-api"]
     data: list[Chunk]
 
 
@@ -50,6 +49,6 @@ def chunks_retrieval(request: Request, body: ChunksBody) -> ChunksResponse:
     )
     return ChunksResponse(
         object="list",
-        model="private-gpt",
+        model="doc-qa-api",
         data=results,
     )

@@ -1,1 +1,1 @@
-"""private-gpt server."""
+"""Document Q&A API server."""

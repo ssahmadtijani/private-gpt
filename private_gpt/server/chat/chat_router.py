@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Request
 from llama_index.core.llms import ChatMessage, MessageRole
 from pydantic import BaseModel
 from starlette.responses import StreamingResponse
@@ -11,9 +11,8 @@ from private_gpt.open_ai.openai_models import (
     to_openai_sse_stream,
 )
 from private_gpt.server.chat.chat_service import ChatService
-from private_gpt.server.utils.auth import authenticated
 
-chat_router = APIRouter(prefix="/v1", dependencies=[Depends(authenticated)])
+chat_router = APIRouter(prefix="/v1")
 
 
 class ChatBody(BaseModel):
@@ -79,11 +78,10 @@ def chat_completion(
     When using `'include_sources': true`, the API will return the source Chunks used
     to create the response, which come from the context provided.
 
-    When using `'stream': true`, the API will return data chunks following [OpenAI's
-    streaming model](https://platform.openai.com/docs/api-reference/chat/streaming):
+    When using `'stream': true`, the API will return data chunks in streaming format.
     ```
     {"id":"12345","object":"completion.chunk","created":1694268190,
-    "model":"private-gpt","choices":[{"index":0,"delta":{"content":"Hello"},
+    "choices":[{"index":0,"delta":{"content":"Hello"},
     "finish_reason":null}]}
     ```
     """

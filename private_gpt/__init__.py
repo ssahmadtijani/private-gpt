@@ -1,4 +1,4 @@
-"""private-gpt."""
+"""Document Q&A API."""
 
 import logging
 import os
